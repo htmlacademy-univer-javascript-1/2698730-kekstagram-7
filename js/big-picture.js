@@ -6,9 +6,9 @@ const AVATAR_SIZE = 35;
 const bigPictureElement = document.querySelector('.big-picture');
 const bigPictureImageElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
-const commentsCountElement = bigPictureElement.querySelector('.comments-count');
+const commentsTotalCountElement = bigPictureElement.querySelector('.social__comment-total-count');
 const captionElement = bigPictureElement.querySelector('.social__caption');
-const commentCountBlockElement = bigPictureElement.querySelector('.social__comment-count');
+const commentsShownCountElement = bigPictureElement.querySelector('.social__comment-shown-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
 const commentsListElement = bigPictureElement.querySelector('.social__comments');
 const cancelButtonElement = bigPictureElement.querySelector('.big-picture__cancel');
@@ -47,15 +47,16 @@ const renderNextComments = () => {
   commentsListElement.append(fragment);
 
   shownCommentsCount += nextComments.length;
-  commentCountBlockElement.firstChild.textContent = `${shownCommentsCount} из `;
+  commentsShownCountElement.textContent = shownCommentsCount;
 
   commentsLoaderElement.classList.toggle('hidden', shownCommentsCount >= currentComments.length);
 };
 
 const fillBigPicture = (picture) => {
   bigPictureImageElement.src = picture.url;
+  bigPictureImageElement.alt = picture.description;
   likesCountElement.textContent = picture.likes;
-  commentsCountElement.textContent = picture.comments.length;
+  commentsTotalCountElement.textContent = picture.comments.length;
   captionElement.textContent = picture.description;
 
   commentsListElement.innerHTML = '';

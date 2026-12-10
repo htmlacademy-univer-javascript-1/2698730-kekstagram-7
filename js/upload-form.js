@@ -4,10 +4,11 @@ import {initEffects, destroyEffects} from './effects.js';
 import {sendData} from './api.js';
 import {showSuccessMessage, showErrorMessage, isMessageShown} from './messages.js';
 
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_DESCRIPTION_LENGTH = 140;
-const HASHTAG_PATTERN = new RegExp(`^#[a-zа-яё0-9]{1,${MAX_HASHTAG_LENGTH - 1}}$`, 'i');
+const HASHTAG_PATTERN = new RegExp(`^#[a-zа-яё0-9]{1,${MAX_HASHTAG_LENGTH - 1}}$`);
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -28,6 +29,8 @@ const uploadCancelElement = uploadFormElement.querySelector('.img-upload__cancel
 const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
 const descriptionInputElement = uploadFormElement.querySelector('.text__description');
 const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
+const previewImageElement = uploadFormElement.querySelector('.img-upload__preview img');
+const effectsPreviewElements = uploadFormElement.querySelectorAll('.effects__preview');
 
 const pristine = new Pristine(uploadFormElement, {
   classTo: 'img-upload__field-wrapper',
@@ -79,7 +82,7 @@ const unblockSubmitButton = () => {
 };
 
 const onTextFieldKeydown = (evt) => {
-  if (isEscapeKey(evt)) {
+  if (isEscapeKey(evt) && !isMessageShown()) {
     evt.stopPropagation();
   }
 };
@@ -89,6 +92,7 @@ const closeUploadForm = () => {
   document.body.classList.remove('modal-open');
   uploadFormElement.reset();
   pristine.reset();
+  URL.revokeObjectURL(previewImageElement.src);
   destroyScale();
   destroyEffects();
 
@@ -145,6 +149,27 @@ const openUploadForm = () => {
   uploadFormElement.addEventListener('submit', onUploadFormSubmit);
 };
 
-uploadInputElement.addEventListener('change', () => {
-  openUploadForm();
-});
+const isImageFile = (file) => {
+  const fileName = file.name.toLowerCase();
+  return FILE_TYPES.some((fileType) => fileName.endsWith(`.${fileType}`));
+};
+
+const showPreview = (file) => {
+  const imageUrl = URL.createObjectURL(file);
+
+  previewImageElement.src = imageUrl;
+  effectsPreviewElements.forEach((effectPreviewElement) => {
+    effectPreviewElement.style.backgroundImage = `url(${imageUrl})`;
+  });
+};
+
+const onUploadInputChange = () => {
+  const file = uploadInputElement.files[0];
+
+  if (file && isImageFile(file)) {
+    showPreview(file);
+    openUploadForm();
+  }
+};
+
+uploadInputElement.addEventListener('change', onUploadInputChange);

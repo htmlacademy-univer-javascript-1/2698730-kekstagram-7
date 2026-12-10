@@ -2,7 +2,6 @@ import {renderPictures} from './pictures.js';
 import {debounce, shuffleArray} from './util.js';
 
 const RANDOM_PHOTOS_COUNT = 10;
-const RERENDER_DELAY = 500;
 const ACTIVE_BUTTON_CLASS = 'img-filters__button--active';
 
 const Filter = {
@@ -14,6 +13,7 @@ const filtersElement = document.querySelector('.img-filters');
 const filtersFormElement = filtersElement.querySelector('.img-filters__form');
 
 let loadedPhotos = [];
+let discussedPhotos = [];
 let activeButtonElement = filtersFormElement.querySelector(`.${ACTIVE_BUTTON_CLASS}`);
 
 const compareByComments = (photoA, photoB) => photoB.comments.length - photoA.comments.length;
@@ -24,7 +24,7 @@ const getFilteredPhotos = (filter) => {
   }
 
   if (filter === Filter.DISCUSSED) {
-    return [...loadedPhotos].sort(compareByComments);
+    return discussedPhotos;
   }
 
   return loadedPhotos;
@@ -32,7 +32,7 @@ const getFilteredPhotos = (filter) => {
 
 const renderFilteredPhotos = debounce((filter) => {
   renderPictures(getFilteredPhotos(filter));
-}, RERENDER_DELAY);
+});
 
 const onFiltersFormClick = (evt) => {
   const buttonElement = evt.target.closest('.img-filters__button');
@@ -50,6 +50,7 @@ const onFiltersFormClick = (evt) => {
 
 const initFilters = (photos) => {
   loadedPhotos = photos;
+  discussedPhotos = [...photos].sort(compareByComments);
   filtersElement.classList.remove('img-filters--inactive');
   filtersFormElement.addEventListener('click', onFiltersFormClick);
 };

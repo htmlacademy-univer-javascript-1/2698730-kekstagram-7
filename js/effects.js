@@ -20,7 +20,16 @@ let currentEffect = effectToSettings[DEFAULT_EFFECT];
 
 const isDefaultEffect = () => currentEffect === effectToSettings[DEFAULT_EFFECT];
 
-const applyEffect = () => {
+const getSliderOptions = () => ({
+  range: {
+    min: currentEffect.min,
+    max: currentEffect.max,
+  },
+  start: currentEffect.max,
+  step: currentEffect.step,
+});
+
+const onSliderUpdate = () => {
   const level = sliderElement.noUiSlider.get();
   effectLevelValueElement.setAttribute('value', level);
   previewImageElement.style.filter = isDefaultEffect() ? '' : `${currentEffect.filter}(${level}${currentEffect.unit})`;
@@ -30,24 +39,12 @@ const setEffect = (effectName) => {
   currentEffect = effectToSettings[effectName];
   effectLevelElement.classList.toggle('hidden', isDefaultEffect());
 
-  sliderElement.noUiSlider.updateOptions({
-    range: {
-      min: currentEffect.min,
-      max: currentEffect.max,
-    },
-    start: currentEffect.max,
-    step: currentEffect.step,
-  });
+  sliderElement.noUiSlider.updateOptions(getSliderOptions());
 };
 
 const createSlider = () => {
   noUiSlider.create(sliderElement, {
-    range: {
-      min: currentEffect.min,
-      max: currentEffect.max,
-    },
-    start: currentEffect.max,
-    step: currentEffect.step,
+    ...getSliderOptions(),
     connect: 'lower',
     format: {
       to: (value) => Number(value.toFixed(LEVEL_PRECISION)),
@@ -55,7 +52,7 @@ const createSlider = () => {
     },
   });
 
-  sliderElement.noUiSlider.on('update', applyEffect);
+  sliderElement.noUiSlider.on('update', onSliderUpdate);
 };
 
 const onEffectsListChange = (evt) => {
